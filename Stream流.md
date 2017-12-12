@@ -39,6 +39,151 @@ public static void main(String[] args) {
 count:5000000, time: 83
 countParallel:5000000, time: 43
 ```
+## 3.流操作
+流操作主要分为以下两类:<br/>
+中间操作: map、fliter、limit、sorted、distinct<br/>
+终端操作: forEach、count、collect
+## 4.使用流
+### 4.1 筛选
+```java
+/**
+ * 筛选集合中前3个不同偶数 
+ */
+public static final List<Integer> select(List<Integer> list){
+    return list.stream()
+	       .filter(a -> a % 2 == 0)         //筛选偶数
+	       .distinct()                      //去重
+	       .limit(3)                        //截断流
+	       .collect(Collectors.toList());   //以list集合方式输出结果
+}
+```
+### 4.2 映射
+**map**
+```java
+/**
+ * 筛选Apple集合中所有Apple的颜色
+ */
+public static final List<String> map(List<Apple> appleList){
+     return appleList.stream()
+		     .map(Apple::getColor)
+		     .collect(Collectors.toList());
+}
+```
+**flatMap**
+```java
+/**
+ * 计算集合中所有单词包含的字母. 输出: [H, e, l, o, W, r, d]
+ */
+public static final List<String> flatMap(List<String> wordList){
+     return wordList.stream()
+		    .map(word -> word.split(""))   // 拆分,注意该map返回的是Stream<String[]>
+		    .flatMap(Arrays::stream)       // 合并流
+		    .distinct()
+		    .collect(Collectors.toList());
+}
+```
+### 4.3 查找与匹配
+anyMatch: 检查谓词中是否至少有一个匹配
+```java
+/**
+ * 检查集合中是否至少有一个偶数
+ */
+public static final boolean anyMatch(List<Integer> list){
+     return list.stream()
+	        .anyMatch(a -> a % 2 == 0);
+}
+```
+allMatch: 检查谓词是否匹配所有元素
+```java
+/**
+ * 检查集合中的元素是否都小于10
+ */
+public static final boolean allMatch(List<Integer> list){
+     return list.stream()
+	        .anyMatch(a -> a < 10);
+}
+```
+noneMatch: 与allMatch相反,均不匹配
+```java
+/**
+ * 检查集合中的元素是否没有负数
+ */
+public static final boolean noneMatch(List<Integer> list){
+     return list.stream()
+		.noneMatch(a -> a < 0);
+}
+```
+findAny: 返回当前流中的任意元素
+```java
+/**
+ * 找出集合中任意一个大于5的数字,不存在则返回-1
+ */
+public static final int findAny(List<Integer> list){
+		
+	int result = -1;
+		
+	// 找出集合中任意一个大于5的数字
+	Optional<Integer> optional = list.stream()
+					 .filter(a -> a > 5)
+					 .findAny();
+	// 检查是否存在元素
+	if (optional.isPresent()){
+		// 存在,获取元素值
+		result = optional.get();
+	}
+		
+	return result;
+}
+```
+findFirst: 找出第一个
+```java
+/**
+ * 找出集合中第一个大于5的数字,不存在则返回-1
+ */
+public static final int findFirst(List<Integer> list){
+		
+	int result = -1;
+		
+	// 找出集合中第一个大于5的数字
+	Optional<Integer> optional = list.stream()
+					 .filter(a -> a > 5)
+					 .findFirst();
+	// 检查是否存在元素
+	if (optional.isPresent()){
+		// 存在,获取元素值
+		result = optional.get();
+	}
+		
+	return result;
+}
+```
+### 4.4 归约
+reduce: 求和
+```java
+/**
+ * 计算集合中所有偶数元素的和
+ */
+public static final int sum(List<Integer> list){
+        // 1. 写法1
+	/*int result = list.stream()
+		           .filter(a -> a % 2 == 0)
+		           .reduce(0, (a, b) -> a + b);*/
+	// 2. 简化写法
+	int result = list.stream()
+		         .filter(a -> a % 2 == 0)
+		         .reduce(0, Integer::sum);   // 0是初始值
+        return result;
+}
 
+/**
+ * 计算集合中所有元素的最大值
+ */
+public static final int max(List<Integer> list){
+        int result = list.stream()
+		         .reduce(Integer::max)
+		         .orElse(-1);     // 如果不存在则返回默认值: -1
+	return result;
+}
+```
 
 
