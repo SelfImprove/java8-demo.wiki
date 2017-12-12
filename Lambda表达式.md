@@ -155,6 +155,116 @@ apple = biFunction.apply("green", 10);
 System.out.println(apple);
 ```
 ## 8.方法引用与lamba示例
+使用lambda表达式对Apple集合排序,通过示例你可以看到lambda表达式一步步的简化用法:
+```java
+public class Apple {
+
+      private final String color;
+      private final int weight;
+	
+      public Apple(){
+	 this(null, 0);
+      }
+	
+      public Apple(String color, int weight){
+	 this.color = color;
+	 this.weight = weight;
+      }
+
+      public String getColor() {
+	 return color;
+      }
+
+      public int getWeight() {
+	 return weight;
+      }
+
+      @Override
+      public String toString() {
+	return "Apple [color=" + color + ", weight=" + weight + "]";
+      }
+	
+}
+```
+排序:
+```java
+/**
+ * 写法1,使用Comparator接口函数
+ */
+public static final void sort_1(List<Apple> appleList){
+      appleList.sort((Apple a1, Apple a2) -> a1.getWeight() - a2.getWeight());
+}
+	
+/**
+ * 写法2,省略参数类型
+ */
+public static final void sort_2(List<Apple> appleList){
+      appleList.sort((a1, a2) -> a1.getWeight() - a2.getWeight());
+}
+	
+/**
+ * 写法3,使用Comparator.comparing()静态方法,返回一个Comparator实例
+ */
+public static final void sort_3(List<Apple> appleList){
+       Comparator<Apple> comparator = Comparator.comparing((Apple a) -> a.getWeight());
+       appleList.sort(comparator);
+}
+	
+/**
+ * 写法4,使用Comparator.comparing()静态方法,结合方法引用
+ */
+public static final void sort_4(List<Apple> appleList){
+      appleList.sort(Comparator.comparing(Apple::getWeight));
+}
+	
+public static final <T> void printList(List<T> list){
+      list.stream().forEach(t -> System.out.println(t));
+}
+```
 ## 9.复合lambda表达式
-
-
+对于常用的如Comparator、Function、Predicate函数接口提供了一些方便的复合方法.如8中使用的Comparator可通过如下方式使用:
+```java
+// 先根据重量weight倒叙排列,再根据颜色排序		appleList.sort(Comparator.comparing(Apple::getWeight).reversed().thenComparing(Apple::getColor));
+```
+谓词复合: Predicate
+```java
+List<Apple> appleList = new ArrayList<Apple>();
+appleList.add(new Apple("red", 10));
+appleList.add(new Apple("red", 20));
+appleList.add(new Apple("red", 15));
+appleList.add(new Apple("green", 15));
+appleList.add(new Apple("green", 10));
+appleList.add(new Apple("red", 5));
+		
+// 谓词复合找出颜色为红色并且重量大于10的苹果集合 a && b
+Predicate<Apple> predicateColor = (Apple a) -> a.getColor().equals("red");
+appleList.stream()
+	 .filter(predicateColor.and((Apple a) -> a.getWeight() > 10))
+	 .forEach(a -> System.out.println(a));
+		
+// 找出颜色为红色并且重量大于10或小于10的苹果集合 a && (b||c)
+Predicate<Apple> predicateWeight = (Apple a) -> a.getWeight() > 10;
+appleList.stream()
+	 .filter(predicateColor.and(predicateWeight.or((Apple a) -> a.getWeight() < 10)))
+	 .forEach(a -> System.out.println(a));
+```
+函数复合:
+```java
+// 函数f(x)
+Function<Integer, Integer> f = x -> x + 1;
+		
+// 函数g(x)
+Function<Integer, Integer> g = x -> x * 2;
+		
+// f(g(x))
+Function<Integer, Integer> composeFunction = f.compose(g);
+		
+// g(f(x))
+Function<Integer, Integer> andThenFunction = f.andThen(g);
+		
+// g(1) -> f(2)  => 3
+System.out.println(composeFunction.apply(1));
+		
+// f(1) -> g(2)  => 4
+System.out.println(andThenFunction.apply(1));
+```
