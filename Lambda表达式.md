@@ -224,7 +224,8 @@ public static final <T> void printList(List<T> list){
 ## 9.复合lambda表达式
 对于常用的如Comparator、Function、Predicate函数接口提供了一些方便的复合方法.如8中使用的Comparator可通过如下方式使用:
 ```java
-// 先根据重量weight倒叙排列,再根据颜色排序		appleList.sort(Comparator.comparing(Apple::getWeight).reversed().thenComparing(Apple::getColor));
+// 先根据重量weight倒叙排列,再根据颜色排序		
+ appleList.sort(Comparator.comparing(Apple::getWeight).reversed().thenComparing(Apple::getColor));
 ```
 谓词复合: Predicate
 ```java
