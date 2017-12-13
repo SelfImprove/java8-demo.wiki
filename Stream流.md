@@ -185,5 +185,41 @@ public static final int max(List<Integer> list){
 	return result;
 }
 ```
+## 5.数值流
+解决基本数据类型自动装箱拆箱问题,同时提供了比较方便的数据操作!常见数值流IntStream、LongStream、DoubleStream.
+```java
+List<Integer> list = Arrays.asList(1, 2, 3, 4, 5, 6, 7, 8, 9);
+		
+// 使用数值流计算
+int sum = list.stream().mapToInt(a -> a).sum();
 
+// orElse设定默认值		
+int max = list.stream().mapToInt(a -> a).max().orElse(-1);
+		
+int min = list.stream().mapToInt(a -> a).min().orElse(-1);
+
+// 通过IntStream.rangeClosed生成范围在0-10之间的数值流
+int[] evenNumbers = IntStream.rangeClosed(0, 10).filter(n -> n % 2 == 0).toArray();
+```
+## 6.构建流
+以下是几种构建流的方式:
+```java
+// 由值构建流
+Stream<String> stream1 = Stream.of("hello", "world", "!");
+		
+// 由数组构建流
+int[] numbers = {1, 2, 3, 5};
+IntStream intStream = Arrays.stream(numbers);
+		
+// 由文件构建流
+Stream<String> fileStream = Files.lines(Paths.get("test.dat"));
+		
+//----------- 由函数构建流-----------------------------
+		
+// 由Stream.iterate构建无限流
+Stream<Integer> iterateStream = Stream.iterate(0, a -> a + 2).limit(10);
+		
+// 由Stream.generate构建无限流
+Stream<Double> generateStream = Stream.generate(Math::random).limit(10);
+```
 
